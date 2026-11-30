@@ -25,8 +25,55 @@ function getAllProduct() {
     })
 }
 
-function addProduct(product) {
-    const promise = service.addPrdouct(product);
+function addProduct() {
+    const data = getDataFromModal();
+    if (data !== null) {
+        const promise = service.addPrdouct(data);
+        promise.then(function() {
+            getAllProduct();
+            closeProductModal();
+        })
+        .catch(function(error){
+            alert(`Failed to add product: ${error}`);
+        })
+    }
+}
+
+function handleDelete(id) {
+    const promise = service.deleteProduct(id);
+    promise.then(function() {
+        getAllProduct();
+    })
+    .catch(function(error){
+        alert(`Failed to delete product: ${error}`);
+    })
+}
+
+
+function handleEdit(id) {
+    const promise = service.getProductById(id);
+    promise.then(function(result) {
+        const data = result.data;
+        getId("product-name").value = data.name;
+        getId("product-price").value = data.price;
+        getId("product-screen").value = data.screen;
+        getId("product-back-camera").value = data.backCamera;
+        getId("product-front-camera").value = data.frontCamera;
+        getId("product-image").value = data.img;
+        getId("product-description").value = data.desc;
+        getId("product-brand").value = data.type;
+        openProductModalUpdate(data.id);
+    })
+    .catch(function(error){
+        alert(`Failed to get product info: ${error}`);
+    })
+   
+}
+
+
+function updateProduct(id) {
+    const product = getDataFromModal();
+    const promise = service.updateProduct(id, product);
     promise.then(function() {
         getAllProduct();
         closeProductModal();
@@ -35,6 +82,8 @@ function addProduct(product) {
         alert(`Failed to add product: ${error}`);
     })
 }
+
+
 
 // >>> Rendering
 
@@ -68,10 +117,10 @@ function renderListProduct(data) {
                     $${product.price}
                 </td>
                 <td class="px-6 py-4 text-right">
-                    <button class="rounded-lg bg-indigo-100 px-3 py-2 text-indigo-700">
+                    <button class="rounded-lg bg-indigo-100 px-3 py-2 text-indigo-700" onclick="handleEdit(${product.id})">
                         Edit
                     </button>
-                    <button class="rounded-lg bg-red-100 px-3 py-2 text-red-700">
+                    <button class="rounded-lg bg-red-100 px-3 py-2 text-red-700" onclick="handleDelete(${product.id})">
                         Delete
                     </button>
                 </td>
@@ -165,12 +214,37 @@ const addProductButton = getId("add-product-button");
 const productFormSection = getId("product-form-section");
 const productForm = getId("product-form");
 const closeFormButton = getId("close-form-button");
-const cancelFormButton = getId("cancel-form-button");
 
-function openProductModal() {
+
+const cancelButton = `<button onClick="closeProductModal()" type="button"
+                        class="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
+                            Cancel
+                     </button>`
+
+function openProductModalAdd() {
+    getId("form-title").innerHTML = "Add a product";
+    const addButton = `<button onClick="addProduct()" type="button"
+                            class="rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700">
+                                Save product
+                        </button>`
+    getId("modal-footer").innerHTML = `${cancelButton} ${addButton}`;
+    productFormSection.classList.remove("hidden");
+    productFormSection.classList.add("flex");
+
+}
+
+
+function openProductModalUpdate(id) {
+    getId("form-title").innerHTML = "Update a product";
+    const updateButton = `<button onClick="updateProduct(${id})" type="button"
+                            class="rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700">
+                                Update product
+                        </button>`
+    getId("modal-footer").innerHTML = `${cancelButton} ${updateButton}`;
     productFormSection.classList.remove("hidden");
     productFormSection.classList.add("flex");
 }
+
 
 function closeProductModal() {
     productFormSection.classList.add("hidden");
@@ -187,9 +261,8 @@ function closeProductModal() {
 }
 
 
-addProductButton.addEventListener("click", openProductModal);
+addProductButton.addEventListener("click", openProductModalAdd);
 closeFormButton.addEventListener("click", closeProductModal);
-cancelFormButton.addEventListener("click", closeProductModal);
 
 // Close model when click outside
 productFormSection.addEventListener("click", (event) => {
@@ -245,15 +318,13 @@ getId("search-product").onkeyup = (() => {
     getAllProduct();
 })
 
-getId("product-form").addEventListener("submit", function(event) {
-
-    // Prevent default form behaviour, which is redirect to new url
-    event.preventDefault();
-    const data = getDataFromModal();
-    if (data !== null) {
-        addProduct(data);
-    }
-});
-
 getAllProduct();
 
+
+// Window handler
+
+window.handleDelete = handleDelete;
+window.handleEdit = handleEdit;
+window.addProduct = addProduct;
+window.updateProduct = updateProduct;
+window.closeProductModal = closeProductModal;
