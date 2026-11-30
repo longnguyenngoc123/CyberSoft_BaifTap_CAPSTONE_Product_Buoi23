@@ -19,6 +19,28 @@ class ProductService {
         })
     }
 
+    deleteProduct(id) {
+        return axios({
+            url: this.url + `/${id}`,
+            method: "DELETE",
+        })
+    }
+
+    updateProduct(id, product) {
+        return axios({
+            url: this.url + `/${id}`,
+            method: "PUT",
+            data: product
+        })
+    }
+
+    getProductById(id) {
+         return axios({
+            url: this.url + `/${id}`,
+            method: "GET"
+        })
+    }
+
 
     
 
