@@ -89,51 +89,69 @@ function updateProduct(id) {
 
 function renderListProduct(data) {
     let content = "";
+
     data.forEach(function(product, i) {
-        content += `<tr>
-                <td class="px-6 py-4">
-                    <div class="text-xs text-slate-400">
+        content += `
+            <tr>
+                <td class="table-cell table-cell--admin">
+                    <div class="table-secondary-text">
                         ${i + 1}
                     </div>
                 </td>
-                <td class="px-6 py-4">
-                    <div class="text-xs text-slate-400">
+
+                <td class="table-cell table-cell--admin">
+                    <div class="table-secondary-text">
                         ${product.id}
                     </div>
                 </td>
-                <td class="px-6 py-4">
-                    <div class="font-semibold">
+
+                <td class="table-cell table-cell--admin">
+                    <div class="table-product-name">
                         ${product.name}
                     </div>
                 </td>
 
-                <td class="px-6 py-4">
+                <td class="table-cell table-cell--admin">
                     ${product.type}
                 </td>
-                <td class="px-6 py-4">
-                    <img src="${product.img}" width="50"/>
+
+                <td class="table-cell table-cell--admin">
+                    <img src="${product.img}" class="admin-product-image" />
                 </td>
-                <td class="px-6 py-4 font-semibold">
+
+                <td class="table-cell table-cell--admin table-price">
                     $${product.price}
                 </td>
-                <td class="px-6 py-4 text-right">
-                    <button class="rounded-lg bg-indigo-100 px-3 py-2 text-indigo-700" onclick="handleEdit(${product.id})">
-                        Edit
-                    </button>
-                    <button class="rounded-lg bg-red-100 px-3 py-2 text-red-700" onclick="handleDelete(${product.id})">
-                        Delete
-                    </button>
-                </td>
-            </tr>`
-    });
-    getId("admin-product-list").innerHTML = content;
-    getId("total-products").innerHTML = data.length;
-    getId("samsung-products").innerHTML = data.filter((product) => 
-        product.type === "Samsung").length;
-    getId("iphone-products").innerHTML = data.filter((product) => 
-        product.type === "Iphone").length;
-}
 
+                <td class="table-cell table-cell--admin table-cell--right">
+                    <div class="table-actions">
+                        <button class="table-action table-action--edit"
+                            onclick="handleEdit(${product.id})">
+                            Edit
+                        </button>
+
+                        <button class="table-action table-action--delete"
+                            onclick="handleDelete(${product.id})">
+                            Delete
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    });
+
+    getId("admin-product-list").innerHTML = content;
+
+    getId("total-products").innerHTML = data.length;
+
+    getId("samsung-products").innerHTML = data.filter(
+        (product) => product.type === "Samsung"
+    ).length;
+
+    getId("iphone-products").innerHTML = data.filter(
+        (product) => product.type === "Iphone"
+    ).length;
+}
 
 
 // >>> Sub feature => Sorting, filtering keywork, validation
