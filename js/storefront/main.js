@@ -25,56 +25,71 @@ function getAllProducts() {
 }
 
 function renderProducts(data) {
-  const productListEl = getId("product-list");
-  const productEmptyEl = getId("product-empty");
+    const productListEl = getId("product-list");
+    const productEmptyEl = getId("product-empty");
 
-  if (!data || data.length === 0) {
-    productListEl.innerHTML = "";
-    productEmptyEl.classList.remove("hidden");
-    return;
-  }
+    if (!data || data.length === 0) {
+        productListEl.innerHTML = "";
+        productEmptyEl.classList.remove("hidden");
+        return;
+    }
 
-  productEmptyEl.classList.add("hidden");
+    productEmptyEl.classList.add("hidden");
 
-  let content = "";
-  data.forEach(function (product) {
-    const price = Number(product.price).toLocaleString();
-    const backCam = product.backCamera || product.blackCamera || "";
+    let content = "";
 
-    content += `
-      <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-soft">
-        <div class="flex h-52 items-center justify-center bg-slate-50 p-5">
-          <img
-            src="${product.img}"
-            alt="${product.name}"
-            class="h-full w-full object-contain transition duration-300 group-hover:scale-105"
-          />
-        </div>
-        <div class="flex flex-1 flex-col p-5">
-          <p class="text-xs font-bold uppercase tracking-wider text-brand">${product.type}</p>
-          <h3 class="mt-2 text-lg font-bold text-ink">${product.name}</h3>
-          <p class="mt-2 line-clamp-2 text-sm leading-6 text-slate-500">${product.desc || ""}</p>
-          ${
-            product.screen
-              ? `<p class="mt-3 text-xs text-slate-400">Screen: ${product.screen}${backCam ? ` • Cam: ${backCam}` : ""}</p>`
-              : ""
-          }
-          <div class="mt-auto flex items-center justify-between gap-3 pt-5">
-            <span class="text-lg font-black text-ink">$${price}</span>
-            <button
-              type="button"
-              onclick="addToCart('${product.id}')"
-              class="rounded-lg bg-brand px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-200"
-            >
-              Add to cart
-            </button>
-          </div>
-        </div>
-      </article>
-    `;
-  });
+    data.forEach(function (product) {
+        const price = Number(product.price).toLocaleString();
+        const backCam = product.backCamera || product.blackCamera || "";
 
-  productListEl.innerHTML = content;
+        content += `
+            <article class="product-card">
+
+                <div class="product-image-container">
+                    <img
+                        src="${product.img}"
+                        alt="${product.name}"
+                        class="product-image"
+                    />
+                </div>
+
+                <div class="product-info">
+
+                    <p class="product-type">${product.type}</p>
+
+                    <h3 class="product-name">${product.name}</h3>
+
+                    <p class="product-description">
+                        ${product.desc || ""}
+                    </p>
+
+                    ${
+                        product.screen
+                            ? `<p class="product-specification">
+                                Screen: ${product.screen}
+                                ${backCam ? ` • Cam: ${backCam}` : ""}
+                            </p>`
+                            : ""
+                    }
+
+                    <div class="product-footer">
+                        <span class="product-price">$${price}</span>
+
+                        <button
+                            type="button"
+                            class="add-cart-button"
+                            onclick="addToCart('${product.id}')"
+                        >
+                            Add to cart
+                        </button>
+                    </div>
+
+                </div>
+            </article>
+        `;
+    });
+
+    productListEl.innerHTML = content;
 }
 
 // 2. LỌC SẢN PHẨM THEO HÃNG (FILTER)
@@ -138,81 +153,100 @@ function removeFromCart(productId) {
 }
 
 function renderCart() {
-  const cartListEl = getId("cart-list");
-  const cartCountEl = getId("cart-count");
-  const cartItemsLabelEl = getId("cart-items-label");
-  const cartTotalEl = getId("cart-total");
+    const cartListEl = getId("cart-list");
+    const cartCountEl = getId("cart-count");
+    const cartItemsLabelEl = getId("cart-items-label");
+    const cartTotalEl = getId("cart-total");
 
-  const totalQty = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const totalPrice = cart.reduce((sum, item) => sum + item.calcTotal(), 0);
+    const totalQty = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const totalPrice = cart.reduce((sum, item) => sum + item.calcTotal(), 0);
 
-  cartCountEl.textContent = totalQty;
-  cartItemsLabelEl.textContent = `${totalQty} ${totalQty === 1 ? "item" : "items"}`;
-  cartTotalEl.textContent = `$${totalPrice.toLocaleString()}`;
+    cartCountEl.textContent = totalQty;
+    cartItemsLabelEl.textContent = `${totalQty} ${totalQty === 1 ? "item" : "items"}`;
+    cartTotalEl.textContent = `$${totalPrice.toLocaleString()}`;
 
-  if (cart.length === 0) {
-    cartListEl.innerHTML = `
-      <tr id="cart-placeholder">
-        <td colspan="5" class="px-3 py-10 text-center text-slate-400">Your cart is empty.</td>
-      </tr>
-    `;
-    return;
-  }
+    if (cart.length === 0) {
+        cartListEl.innerHTML = `
+            <tr id="cart-placeholder">
+                <td colspan="5" class="cart-empty">
+                    Your cart is empty.
+                </td>
+            </tr>
+        `;
+        return;
+    }
 
-  let content = "";
-  cart.forEach(function (item) {
-    const { product, quantity } = item;
-    const unitPrice = Number(product.price).toLocaleString();
-    const subtotal = item.calcTotal().toLocaleString();
+    let content = "";
 
-    content += `
-      <tr>
-        <td class="px-3 py-4">
-          <div class="flex items-center gap-3">
-            <img
-              src="${product.img}"
-              alt="${product.name}"
-              class="h-12 w-12 rounded-xl border border-slate-100 bg-slate-50 object-contain p-1"
-            />
-            <div>
-              <p class="font-bold text-ink">${product.name}</p>
-              <p class="text-xs uppercase tracking-wider text-slate-400">${product.type}</p>
-            </div>
-          </div>
-        </td>
-        <td class="px-3 py-4 font-medium text-slate-600">$${unitPrice}</td>
-        <td class="px-3 py-4">
-          <div class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1">
-            <button
-              type="button"
-              onclick="changeQuantity('${product.id}', -1)"
-              class="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-100"
-              aria-label="Decrease quantity"
-            >−</button>
-            <span class="min-w-6 text-center text-sm font-bold text-ink">${quantity}</span>
-            <button
-              type="button"
-              onclick="changeQuantity('${product.id}', 1)"
-              class="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-100"
-              aria-label="Increase quantity"
-            >+</button>
-          </div>
-        </td>
-        <td class="px-3 py-4 text-right font-bold text-ink">$${subtotal}</td>
-        <td class="px-3 py-4 text-right">
-          <button
-            type="button"
-            onclick="removeFromCart('${product.id}')"
-            class="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-100"
-          >
-            Remove
-          </button>
-        </td>
-      </tr>
-    `;
-  });
+    cart.forEach(function (item) {
+        const { product, quantity } = item;
 
-  cartListEl.innerHTML = content;
+        const unitPrice = Number(product.price).toLocaleString();
+        const subtotal = item.calcTotal().toLocaleString();
+
+        content += `
+            <tr>
+                <td class="cart-cell">
+                    <div class="cart-product">
+                        <img
+                            src="${product.img}"
+                            alt="${product.name}"
+                            class="cart-product-image"
+                        />
+
+                        <div>
+                            <p class="cart-product-name">${product.name}</p>
+                            <p class="cart-product-type">${product.type}</p>
+                        </div>
+                    </div>
+                </td>
+
+                <td class="cart-cell">
+                    $${unitPrice}
+                </td>
+
+                <td class="cart-cell">
+                    <div class="quantity-control">
+                        <button
+                            type="button"
+                            class="quantity-button"
+                            onclick="changeQuantity('${product.id}', -1)"
+                            aria-label="Decrease quantity"
+                        >
+                            −
+                        </button>
+
+                        <span class="quantity-number">${quantity}</span>
+
+                        <button
+                            type="button"
+                            class="quantity-button"
+                            onclick="changeQuantity('${product.id}', 1)"
+                            aria-label="Increase quantity"
+                        >
+                            +
+                        </button>
+                    </div>
+                </td>
+
+                <td class="cart-cell cart-subtotal">
+                    $${subtotal}
+                </td>
+
+                <td class="cart-cell">
+                    <button
+                        type="button"
+                        class="remove-cart-button"
+                        onclick="removeFromCart('${product.id}')"
+                    >
+                        Remove
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+
+    cartListEl.innerHTML = content;
 }
 
 // 4. THANH TOÁN & LƯU LOCALSTORAGE
