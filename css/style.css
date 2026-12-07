@@ -534,9 +534,7 @@ button {
 }
 
 .modal-footer {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 12px;
+    gap: 100px;
 }
 
 @media (min-width: 600px) {
@@ -839,3 +837,19 @@ button {
     color: #94a3b8;
     text-align: center;
 }
+
+.save-product-button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    background: #4f46e5;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.save-product-button:hover {
+    background: #4338ca;
+}
+
