@@ -235,16 +235,18 @@ const closeFormButton = getId("close-form-button");
 
 
 const cancelButton = `<button onClick="closeProductModal()" type="button"
-                        class="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
+                        class="save-product-button">
                             Cancel
                      </button>`
 
 function openProductModalAdd() {
     getId("form-title").innerHTML = "Add a product";
-    const addButton = `<button onClick="addProduct()" type="button"
-                            class="rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700">
-                                Save product
-                        </button>`
+    const addButton = `<button
+                            onclick="addProduct()"
+                            type="button"
+                            class="save-product-button">
+                            Save product
+                        </button>`;
     getId("modal-footer").innerHTML = `${cancelButton} ${addButton}`;
     productFormSection.classList.remove("hidden");
     productFormSection.classList.add("flex");
@@ -255,7 +257,7 @@ function openProductModalAdd() {
 function openProductModalUpdate(id) {
     getId("form-title").innerHTML = "Update a product";
     const updateButton = `<button onClick="updateProduct(${id})" type="button"
-                            class="rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700">
+                            class="save-product-button">
                                 Update product
                         </button>`
     getId("modal-footer").innerHTML = `${cancelButton} ${updateButton}`;
