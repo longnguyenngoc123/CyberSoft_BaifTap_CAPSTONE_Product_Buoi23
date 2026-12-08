@@ -534,7 +534,10 @@ button {
 }
 
 .modal-footer {
-    gap: 100px;
+    grid-column: 1 / -1; /* tell CSS Grid to make the footer span all available columns. */
+    display: flex;
+    width: 100%;
+    gap: 10px;
 }
 
 @media (min-width: 600px) {
