@@ -40,13 +40,18 @@ function addProduct() {
 }
 
 function handleDelete(id) {
-    const promise = service.deleteProduct(id);
-    promise.then(function() {
-        getAllProduct();
-    })
-    .catch(function(error){
-        alert(`Failed to delete product: ${error}`);
-    })
+     const isConfirmed = confirm("Are you sure you want to delete this product?");
+
+    if (isConfirmed) {
+        const promise = service.deleteProduct(id);
+
+        promise.then(function() {
+            getAllProduct();
+        })
+        .catch(function(error) {
+            alert(`Failed to delete product: ${error}`);
+        });
+    }
 }
 
 
