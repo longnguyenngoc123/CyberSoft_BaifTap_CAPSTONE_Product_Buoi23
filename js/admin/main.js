@@ -214,6 +214,7 @@ function validatePrice(value) {
     return true;
 }
 
+
 function validateImgURL(url) {
     if (url === null || url.trim() === "") {
         getId("product-img-error").classList.add("hidden");
