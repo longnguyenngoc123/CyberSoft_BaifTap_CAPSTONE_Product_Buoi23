@@ -78,14 +78,17 @@ function handleEdit(id) {
 
 function updateProduct(id) {
     const product = getDataFromModal();
-    const promise = service.updateProduct(id, product);
-    promise.then(function() {
-        getAllProduct();
-        closeProductModal();
-    })
-    .catch(function(error){
-        alert(`Failed to add product: ${error}`);
-    })
+    if (product != null)
+    {
+        const promise = service.updateProduct(id, product);
+        promise.then(function() {
+            getAllProduct();
+            closeProductModal();
+        })
+        .catch(function(error){
+            alert(`Failed to add product: ${error}`);
+        })
+    }
 }
 
 
