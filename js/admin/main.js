@@ -216,17 +216,25 @@ function validatePrice(value) {
 
 function validateImgURL(url) {
     if (url === null || url.trim() === "") {
-        getId("product-price-error").classList.add("hidden");
+        getId("product-img-error").classList.add("hidden");
         return true;
     }
 
-    const pattern = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([\/\w .-]*)*\/?$/;
-    if (!pattern.test(url)) {
+    try {
+        const parsedUrl = new URL(url);
+
+        if (parsedUrl.protocol !== "http:" &&
+            parsedUrl.protocol !== "https:") {
+            throw new Error("Invalid protocol");
+        }
+
+        getId("product-img-error").classList.add("hidden");
+        return true;
+
+    } catch (error) {
         getId("product-img-error").classList.remove("hidden");
         return false;
     }
-    getId("product-img-error").classList.add("hidden");
-    return true;
 
 }
 
